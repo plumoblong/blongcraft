@@ -1,13 +1,9 @@
-@tool
 extends Node
 class_name BlockManager
 
 @export var chunk_material : StandardMaterial3D
 
-@export var air : Block
-@export var stone : Block
-@export var dirt : Block
-@export var grass : Block
+@export var blocks : Array[Block] = []
 
 var _atlas_lut : Dictionary[Texture2D, Vector2i] = {}
 const TEXTURE_SIZE : Vector2i = Vector2i(16, 16)
@@ -18,7 +14,7 @@ var _grid_height : int
 var texture_atlas_size : Vector2
 
 func _ready() -> void:
-	var block_textures : Array[Texture2D] = _get_distinct_textures([air, stone, dirt, grass])
+	var block_textures : Array[Texture2D] = _get_distinct_textures()
 	for i : int in range(block_textures.size()):
 		var texture : Texture2D = block_textures[i]
 		_atlas_lut[texture] = Vector2i(i % _grid_width, floori(float(i) / float(_grid_width)))
@@ -46,11 +42,10 @@ func _ready() -> void:
 	chunk_material.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
 	
 	texture_atlas_size = Vector2(_grid_width,  _grid_height)
+
+	_G.block_manager = self
 	
-	if get_parent() == null: return
-	get_parent().block_manager = self
-	
-func _get_distinct_textures(blocks: Array[Block]) -> Array[Texture2D]:
+func _get_distinct_textures() -> Array[Texture2D]:
 	var seen: Array[Texture2D] = []
 	for block: Block in blocks:
 		for texture: Texture2D in block.textures:

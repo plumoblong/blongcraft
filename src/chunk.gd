@@ -1,17 +1,14 @@
-@tool
 extends StaticBody3D
+class_name Chunk
 
 @export var hitbox : CollisionShape3D
 @export var mesh_instance : MeshInstance3D
 
 @export var noise : FastNoiseLite
 
-@export_tool_button("Update","Callable") var update_action = update
-@export_tool_button("Generate","Callable") var generate_action = generate
+const DIMENSIONS : Vector3i = Vector3i(8, 32, 8)
 
-const DIMENSIONS : Vector3i = Vector3i(16, 128, 16)
-
-var chunk_position : Vector2i
+var chunk_position : Vector2i = Vector2i.ZERO
 
 const _VERTICES : PackedVector3Array = [
 	Vector3(0, 0, 0), Vector3(1, 0, 0),
@@ -30,19 +27,20 @@ const _FACE_FRONT  : Array[int] = [2, 0, 1, 3]
 var _surface_tool : SurfaceTool = SurfaceTool.new()
 
 var _blocks : Array3D = Array3D.new(DIMENSIONS.x, DIMENSIONS.y, DIMENSIONS.z)
+var _dirty_blocks: Array[Vector3i] = []
 
-var _block_manager : BlockManager
-
-func _ready() -> void:
-	if not get_parent() is Game: return
-	_block_manager = get_parent().block_manager
-	chunk_position = Vector2i(floori(global_position.x / float(DIMENSIONS.x)), floori(global_position.z / float(DIMENSIONS.z)))
-	print(chunk_position)
+func set_chunk_position(pos : Vector2i) -> void:
+	_G.chunk_manager.update_chunk_position(self, pos, chunk_position)
+	chunk_position = pos
+	global_position = Vector3(chunk_position.x * DIMENSIONS.x, 0.0, chunk_position.y * DIMENSIONS.z)
 	generate()
 	update()
+
+func _ready() -> void:
+	set_chunk_position(Vector2i(floori(global_position.x / float(DIMENSIONS.x)), floori(global_position.z / float(DIMENSIONS.z))))
 	
 func generate() -> void:
-	if _block_manager == null: return
+	if _G.block_manager == null: return
 	if noise == null: return
 	for x : int in range(DIMENSIONS.x):
 		for y : int in range(DIMENSIONS.y):
@@ -54,19 +52,19 @@ func generate() -> void:
 				var ground_height : int = int(DIMENSIONS.y * (noise.get_noise_2d(global_block_position.x, global_block_position.y) + 1.0) / 2.0)
 				
 				if y < ground_height / 2:
-					block = _block_manager.stone
+					block = _G.block_manager.blocks[1]
 				elif y < ground_height:
-					block = _block_manager.dirt
+					block = _G.block_manager.blocks[2]
 				elif y == ground_height:
-					block = _block_manager.grass
+					block = _G.block_manager.blocks[3]
 				else:
-					block = _block_manager.air
+					block = _G.block_manager.blocks[0]
 
-				_blocks.set_value(x, y, z, block)
+				_blocks.set_value(x, y, z, block.id)
 	print("Generated")
 	
 func update() -> void:
-	if _block_manager == null: return
+	if _G.block_manager == null: return
 	_surface_tool.begin(Mesh.PRIMITIVE_TRIANGLES)
 	
 	for x in range(DIMENSIONS.x):
@@ -75,7 +73,7 @@ func update() -> void:
 				_create_block_mesh(Vector3i(x, y, z))
 				
 	
-	_surface_tool.set_material(_block_manager.chunk_material)
+	_surface_tool.set_material(_G.block_manager.chunk_material)
 	
 	var mesh : ArrayMesh = _surface_tool.commit()
 	mesh_instance.mesh = mesh
@@ -85,9 +83,9 @@ func update() -> void:
 	
 func _create_block_mesh(block_position : Vector3i) -> void:
 	
-	var block : Block = _blocks.get_value(block_position.x,  block_position.y, block_position.z)
+	var block : Block = _G.block_manager.blocks[_blocks.get_value(block_position.x,  block_position.y, block_position.z)]
 	
-	if block == _block_manager.air: return
+	if block == _G.block_manager.blocks[0]: return
 	
 	if _check_transparent(block_position + Vector3i.UP):
 		_create_face_mesh(_FACE_TOP, block_position, block.texture if block.texture_top == null else block.texture_top)
@@ -109,11 +107,11 @@ func _create_block_mesh(block_position : Vector3i) -> void:
 	
 func _create_face_mesh(face : Array[int], block_position : Vector3i, texture : Texture2D) -> void:
 	
-	var texture_position : Vector2i = _block_manager.get_texture_atlas_position(texture)
+	var texture_position : Vector2i = _G.block_manager.get_texture_atlas_position(texture)
 	
-	var uv_offset : Vector2 = Vector2(texture_position) / _block_manager.texture_atlas_size
-	var uv_width : float = 1.0 / _block_manager.texture_atlas_size.x
-	var uv_height : float = 1.0 / _block_manager.texture_atlas_size.y
+	var uv_offset : Vector2 = Vector2(texture_position) / _G.block_manager.texture_atlas_size
+	var uv_width : float = 1.0 / _G.block_manager.texture_atlas_size.x
+	var uv_height : float = 1.0 / _G.block_manager.texture_atlas_size.y
 	
 	#TOP LEFT
 	#TOP RIGHT
@@ -136,13 +134,28 @@ func _create_face_mesh(face : Array[int], block_position : Vector3i, texture : T
 	var triangle1 : PackedVector3Array = PackedVector3Array([a, b, c])
 	var triangle2 : PackedVector3Array = PackedVector3Array([a, c, d])
 	
-	_surface_tool.add_triangle_fan(triangle1, uv_triangle1)
-	_surface_tool.add_triangle_fan(triangle2, uv_triangle2)
+	var normal = (Vector3(c - a).cross(Vector3(b - a))).normalized()
+	var normals = PackedVector3Array([normal, normal, normal])
+	
+	_surface_tool.add_triangle_fan(triangle1, uv_triangle1, PackedColorArray(), PackedVector2Array(), normals)
+	_surface_tool.add_triangle_fan(triangle2, uv_triangle2, PackedColorArray(), PackedVector2Array(), normals)
 	
 func _check_transparent(block_position : Vector3i) -> bool:
 	if block_position.x < 0 or block_position.x >= DIMENSIONS.x: return true
 	if block_position.y < 0 or block_position.y >= DIMENSIONS.y: return true
 	if block_position.z < 0 or block_position.z >= DIMENSIONS.z: return true
 	
-	return _blocks.get_value(block_position.x, block_position.y, block_position.z) == _block_manager.air
+	return _blocks.get_value(block_position.x, block_position.y, block_position.z) == 0
 	#TODO: add a parameter for transparent textures for the Block resource
+
+func set_block(block_position : Vector3i, block : Block) -> void:
+	_blocks.set_value(block_position.x, block_position.y, block_position.z, block.id)
+	_dirty_blocks.append(block_position)
+	# Also mark neighbours as dirty since their exposed faces may change
+	_dirty_blocks.append(block_position + Vector3i.UP)
+	_dirty_blocks.append(block_position + Vector3i.DOWN)
+	_dirty_blocks.append(block_position + Vector3i.LEFT)
+	_dirty_blocks.append(block_position + Vector3i.RIGHT)
+	_dirty_blocks.append(block_position + Vector3i.FORWARD)
+	_dirty_blocks.append(block_position + Vector3i.BACK)
+	update()

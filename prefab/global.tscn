@@ -1,0 +1,11 @@
+[gd_scene format=3 uid="uid://d1u5cig6ye2t3"]
+
+[ext_resource type="Script" uid="uid://dc5w04cdk0og1" path="res://global.gd" id="1_8cjcf"]
+
+[node name="Global" type="Node2D" unique_id=669795141]
+script = ExtResource("1_8cjcf")
+
+[node name="Label" type="Label" parent="." unique_id=1821355757]
+offset_right = 40.0
+offset_bottom = 23.0
+text = "tes"

@@ -6,6 +6,7 @@
 noise_type = 3
 
 [node name="Chunk" type="StaticBody3D" unique_id=1724094912 node_paths=PackedStringArray("hitbox", "mesh_instance")]
+process_priority = 1
 script = ExtResource("1_2g8fp")
 hitbox = NodePath("CollisionShape3D")
 mesh_instance = NodePath("MeshInstance3D")
