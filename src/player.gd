@@ -8,9 +8,10 @@ class_name Player
 
 var _mouse_sensitivity : float = 0.005
 var _movement_speed : float = 5.0
-var _jump_velocity : float = 4.2
+var _jump_velocity : float = 4.5
 
 func _ready() -> void:
+	_G.player = self
 	global_position = Vector3(0.0, Chunk.DIMENSIONS.y + 1, 0.0)
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 

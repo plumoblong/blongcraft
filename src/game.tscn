@@ -3,7 +3,6 @@
 [ext_resource type="Script" uid="uid://g5p4a4t8abcm" path="res://src/block_manager.gd" id="1_3msxb"]
 [ext_resource type="Script" uid="uid://daia5eh6cxrrj" path="res://src/game.gd" id="1_xq6wo"]
 [ext_resource type="Script" uid="uid://bm0lq2ofh525d" path="res://src/chunk_manager.gd" id="2_uktfx"]
-[ext_resource type="PackedScene" uid="uid://dalxkx8qxj17" path="res://prefab/chunk.tscn" id="2_xq6wo"]
 [ext_resource type="Script" uid="uid://4b2n1wq8pgrf" path="res://src/block.gd" id="3_kc8ui"]
 [ext_resource type="Texture2D" uid="uid://7qwplrwbosb7" path="res://img/terrain/stone.png" id="4_bs6l1"]
 [ext_resource type="Texture2D" uid="uid://dp1j7v7bh8uor" path="res://img/terrain/grass_side.png" id="5_cdx1q"]
@@ -22,7 +21,19 @@ sky_material = SubResource("ProceduralSkyMaterial_4bcji")
 [sub_resource type="Environment" id="Environment_y2hwx"]
 background_mode = 2
 sky = SubResource("Sky_uktfx")
-glow_enabled = true
+ambient_light_source = 2
+ambient_light_color = Color(0.3553136, 0.35531354, 0.35531357, 1)
+ambient_light_energy = 1.3
+reflected_light_source = 1
+ssao_radius = 0.43
+ssao_intensity = 8.0
+fog_enabled = true
+fog_mode = 1
+fog_light_color = Color(0.8980392, 0.9490196, 1, 1)
+fog_density = 1.0
+fog_depth_curve = 3.732125
+fog_depth_begin = 0.0
+fog_depth_end = 20.0
 
 [sub_resource type="Image" id="Image_y2hwx"]
 data = {
@@ -75,31 +86,19 @@ script = ExtResource("1_xq6wo")
 [node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=1376110974]
 environment = SubResource("Environment_y2hwx")
 
-[node name="ChunkManager" type="Node" parent="." unique_id=124098514]
-script = ExtResource("2_uktfx")
-
 [node name="BlockManager" type="Node" parent="." unique_id=1376543040]
 script = ExtResource("1_3msxb")
 chunk_material = SubResource("StandardMaterial3D_g3j30")
 blocks = Array[ExtResource("3_kc8ui")]([SubResource("Resource_uktfx"), SubResource("Resource_y2hwx"), SubResource("Resource_qiocs"), SubResource("Resource_xdrfk")])
 
-[node name="Chunk" parent="." unique_id=1724094912 instance=ExtResource("2_xq6wo")]
-
-[node name="Chunk2" parent="." unique_id=377386888 instance=ExtResource("2_xq6wo")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -8)
-
-[node name="Chunk3" parent="." unique_id=2109410709 instance=ExtResource("2_xq6wo")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 0, -8)
-
-[node name="Chunk4" parent="." unique_id=1260195381 instance=ExtResource("2_xq6wo")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 0, 0)
+[node name="ChunkManager" type="Node" parent="." unique_id=124098514]
+script = ExtResource("2_uktfx")
 
 [node name="Player" parent="." unique_id=289581358 instance=ExtResource("9_4bcji")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 32, 0)
 
 [node name="DirectionalLight3D" type="DirectionalLight3D" parent="." unique_id=1566840455]
 transform = Transform3D(1, 0, 0, 0, 0.25881907, 0.9659259, 0, -0.9659258, 0.25881907, 0, 0, 0)
-shadow_enabled = true
 directional_shadow_max_distance = 177.0
 
 [node name="Sprite3D" type="Sprite3D" parent="." unique_id=844115134]

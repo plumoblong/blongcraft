@@ -4,6 +4,7 @@
 
 [sub_resource type="FastNoiseLite" id="FastNoiseLite_2g8fp"]
 noise_type = 3
+frequency = 0.08
 
 [node name="Chunk" type="StaticBody3D" unique_id=1724094912 node_paths=PackedStringArray("hitbox", "mesh_instance")]
 process_priority = 1

@@ -16,7 +16,7 @@ shader_parameter/speed = 8.00000038
 
 [sub_resource type="BoxMesh" id="BoxMesh_wowq3"]
 material = SubResource("ShaderMaterial_a1o1i")
-size = Vector3(1.01, 1.01, 1.01)
+size = Vector3(1.001, 1.001, 1.001)
 
 [node name="Player" type="CharacterBody3D" unique_id=289581358]
 script = ExtResource("1_oj046")
@@ -28,6 +28,8 @@ shape = SubResource("CapsuleShape3D_oj046")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6, 0)
 
 [node name="Camera" type="Camera3D" parent="Head" unique_id=411594342]
+current = true
+fov = 90.0
 
 [node name="Raycast" type="RayCast3D" parent="Head/Camera" unique_id=12871479]
 target_position = Vector3(0, 0, -5)
@@ -36,3 +38,5 @@ target_position = Vector3(0, 0, -5)
 physics_interpolation_mode = 2
 top_level = true
 mesh = SubResource("BoxMesh_wowq3")
+
+[node name="Hud" type="Node2D" parent="." unique_id=1777871408]
